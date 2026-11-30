@@ -258,8 +258,14 @@
   gap: 8px;
 }
 
-.youtube-library li > span {
+.youtube-library li > .youtube-clip-title {
   flex: 1 1 180px;
+}
+
+.youtube-library li > .youtube-clip-badge {
+  flex: 0 0 auto;
+  font-size: 0.8rem;
+  opacity: 0.8;
 }
 
 .youtube-library button {

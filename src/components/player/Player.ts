@@ -2,7 +2,7 @@ import { AudioService } from '../../services/AudioService';
 import { StorageService } from '../../services/StorageService';
 import { BrowserStorageService } from '../../services/BrowserStorageService';
 import {
-  SavedYouTubeClip,
+  YouTubeClipLibraryItem,
   YouTubeClipLibraryService,
 } from '../../services/YouTubeClipLibraryService';
 import {
@@ -259,9 +259,10 @@ export class Player extends HTMLElement {
     }
   }
 
-  private createClipListItem(clip: SavedYouTubeClip): HTMLLIElement {
+  private createClipListItem(clip: YouTubeClipLibraryItem): HTMLLIElement {
     const item = document.createElement('li');
     const title = document.createElement('span');
+    title.className = 'youtube-clip-title';
     title.textContent = clip.title;
 
     const playButton = document.createElement('button');
@@ -271,19 +272,26 @@ export class Player extends HTMLElement {
     playButton.setAttribute('aria-label', `Spela ${clip.title}`);
     playButton.addEventListener('click', () => this.loadYouTubeClip(clip, clip.url));
 
-    const removeButton = document.createElement('button');
-    removeButton.type = 'button';
-    removeButton.textContent = 'Ta bort';
-    removeButton.setAttribute('aria-label', `Ta bort ${clip.title} från biblioteket`);
-    removeButton.addEventListener('click', () => {
-      if (!this.clipLibraryService.removeClip(clip.videoId)) {
-        throw new Error(`Saved YouTube clip ${clip.videoId} could not be removed.`);
-      }
-      this.renderClipLibrary();
-      if (this.youtubeStatus) this.youtubeStatus.textContent = `${clip.title} togs bort.`;
-    });
+    if (clip.isBuiltIn) {
+      const badge = document.createElement('span');
+      badge.className = 'youtube-clip-badge';
+      badge.textContent = 'Förvalt klipp';
+      item.append(title, badge, playButton);
+    } else {
+      const removeButton = document.createElement('button');
+      removeButton.type = 'button';
+      removeButton.textContent = 'Ta bort';
+      removeButton.setAttribute('aria-label', `Ta bort ${clip.title} från biblioteket`);
+      removeButton.addEventListener('click', () => {
+        if (!this.clipLibraryService.removeClip(clip.videoId)) {
+          throw new Error(`Saved YouTube clip ${clip.videoId} could not be removed.`);
+        }
+        this.renderClipLibrary();
+        if (this.youtubeStatus) this.youtubeStatus.textContent = `${clip.title} togs bort.`;
+      });
 
-    item.append(title, playButton, removeButton);
+      item.append(title, playButton, removeButton);
+    }
     return item;
   }
 

@@ -47,7 +47,14 @@ Save clips with a title to the browser-local library and select one or more
 categories. The same saved clip can appear in several categories without being
 duplicated. Suggested categories include Focus, Calm music, Harry Potter, Rain
 and thunder, Nature and ocean, Lo-fi, Classical music, Film music, Game music,
-Meditation, and White noise; you can also create your own categories.
+Meditation, White noise, Writing and reading, Fantasy and role-playing, Sci-fi
+and post-apocalyptic, and Winter and holidays; you can also create your own
+categories.
+
+The library also includes 42 built-in clips from the
+[provided YouTube playlist](https://www.youtube.com/playlist?list=PLPGyKm3-2NErtwZHHgykIyOzKMyhlAo-2),
+categorized by style and use. Built-in clips are read-only; your saved clips
+and custom categories remain separate in browser storage.
 
 ### Quality Checks
 

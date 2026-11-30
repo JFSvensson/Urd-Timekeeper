@@ -131,27 +131,43 @@ describe('Player', () => {
     const form = player.shadowRoot?.querySelector('#youtube-form') as HTMLFormElement;
     const saveButton = player.shadowRoot?.querySelector('#save-youtube-clip') as HTMLButtonElement;
 
-    urlInput.value = 'https://youtu.be/lMmLHchT4Ho';
+    urlInput.value = 'https://youtu.be/abcdefghijk';
     titleInput.value = 'Fokusklipp';
-    const focusCategory = player.shadowRoot?.querySelector(
+    const focusCategoryInput = player.shadowRoot?.querySelector(
       'input[name="youtube-category"][value="Fokus"]'
     ) as HTMLInputElement;
-    const filmCategory = player.shadowRoot?.querySelector(
+    const harryPotterCategoryInput = player.shadowRoot?.querySelector(
       'input[name="youtube-category"][value="Harry Potter"]'
     ) as HTMLInputElement;
-    focusCategory.checked = true;
-    filmCategory.checked = true;
+    focusCategoryInput.checked = true;
+    harryPotterCategoryInput.checked = true;
     form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     saveButton.click();
 
     const library = player.shadowRoot?.querySelector('#youtube-library-list');
-    expect(library?.querySelectorAll('details')).toHaveLength(11);
+    expect(library?.querySelectorAll('details')).toHaveLength(15);
     expect(library?.textContent).toContain('Fokusklipp');
-    expect(library?.textContent).toContain('Fokus (1)');
-    expect(library?.textContent).toContain('Harry Potter (1)');
+    const categoryDetails = Array.from(library?.querySelectorAll('details') ?? []);
+    const focusCategory = categoryDetails.find((details) =>
+      details.querySelector('summary')?.textContent?.startsWith('Fokus (')
+    );
+    const harryPotterCategory = categoryDetails.find((details) =>
+      details.querySelector('summary')?.textContent?.startsWith('Harry Potter (')
+    );
+    expect(focusCategory?.textContent).toContain('Fokusklipp');
+    expect(harryPotterCategory?.textContent).toContain('Fokusklipp');
     expect(player.shadowRoot?.querySelector('#youtube-status')?.textContent).toBe(
       'Klippet sparades i biblioteket.'
     );
+  });
+
+  test('marks built-in playlist clips as presets rather than removable user clips', () => {
+    const library = player.shadowRoot?.querySelector('#youtube-library-list');
+    const presetClip = library?.querySelector('button[aria-label^="Spela harry potter lofi"]');
+
+    expect(library?.querySelectorAll('details')).toHaveLength(15);
+    expect(presetClip?.parentElement?.textContent).toContain('Förvalt klipp');
+    expect(presetClip?.parentElement?.querySelector('button[aria-label^="Ta bort"]')).toBeNull();
   });
 
   test('creates a custom category', () => {

@@ -78,6 +78,28 @@ test.describe('Urd Timekeeper browser smoke tests', () => {
     );
   });
 
+  test('plays a built-in Harry Potter clip from its category and retains the playlist', async ({
+    page,
+  }) => {
+    await page.route('https://www.youtube-nocookie.com/**', (route) =>
+      route.fulfill({ contentType: 'text/html', body: '<html></html>' })
+    );
+    await page.goto('/');
+
+    const category = page
+      .locator('#youtube-library-list details')
+      .filter({ hasText: 'Harry Potter (4)' });
+    await expect(category).toHaveCount(1);
+    await category.locator('summary').click();
+    await category.getByRole('button', { name: /Spela harry potter lofi/i }).click();
+
+    const player = page.locator('#youtube-player');
+    await expect(player).toHaveAttribute('src', /embed\/cuDzX5jIcAE/);
+    expect(new URL((await player.getAttribute('src')) ?? '').searchParams.get('list')).toBe(
+      'PLPGyKm3-2NErtwZHHgykIyOzKMyhlAo-2'
+    );
+  });
+
   test('saves clips to multiple categories and plays one from the library', async ({ page }) => {
     await page.route('https://www.youtube-nocookie.com/**', (route) =>
       route.fulfill({ contentType: 'text/html', body: '<html></html>' })
@@ -89,7 +111,7 @@ test.describe('Urd Timekeeper browser smoke tests', () => {
     await page.getByRole('checkbox', { name: 'Fokus', exact: true }).check();
     await page.getByRole('checkbox', { name: 'Harry Potter', exact: true }).check();
     await page.getByRole('checkbox', { name: 'Studiero', exact: true }).check();
-    await page.locator('#youtube-url').fill('https://youtu.be/lMmLHchT4Ho');
+    await page.locator('#youtube-url').fill('https://youtu.be/abcdefghijk');
     await page.locator('#youtube-title').fill('Fokusklipp');
     await page.locator('#save-youtube-clip').click();
 
@@ -107,7 +129,7 @@ test.describe('Urd Timekeeper browser smoke tests', () => {
 
     const player = page.locator('#youtube-player');
     await expect(player).toBeVisible();
-    await expect(player).toHaveAttribute('src', /embed\/lMmLHchT4Ho/);
+    await expect(player).toHaveAttribute('src', /embed\/abcdefghijk/);
   });
 
   test('renders overlay mode with query parameter settings', async ({ page }) => {

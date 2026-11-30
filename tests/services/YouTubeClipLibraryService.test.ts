@@ -38,28 +38,46 @@ describe('YouTubeClipLibraryService', () => {
     ).toHaveLength(1);
   });
 
+  test('includes the categorized built-in clips from the requested playlist', () => {
+    const library = service.getLibrary();
+    const harryPotterClip = library.clips.find((clip) => clip.videoId === 'cuDzX5jIcAE');
+    const classicalWritingClip = library.clips.find((clip) => clip.videoId === 'lMmLHchT4Ho');
+
+    expect(library.clips).toHaveLength(42);
+    expect(harryPotterClip?.categories).toEqual(expect.arrayContaining(['Harry Potter', 'Lo-fi']));
+    expect(harryPotterClip?.isBuiltIn).toBe(true);
+    expect(classicalWritingClip?.categories).toEqual(
+      expect.arrayContaining(['Klassisk musik', 'Fokus', 'Skrivande & läsning'])
+    );
+    expect(classicalWritingClip?.playlistId).toBe('PLPGyKm3-2NErtwZHHgykIyOzKMyhlAo-2');
+  });
+
   test('stores one clip across multiple categories and deduplicates it', () => {
     const url =
-      'https://www.youtube.com/watch?v=lMmLHchT4Ho&list=PLPGyKm3-2NErtwZHHgykIyOzKMyhlAo-2&index=2';
+      'https://www.youtube.com/watch?v=abcdefghijk&list=PLPGyKm3-2NErtwZHHgykIyOzKMyhlAo-2&index=2';
 
     expect(service.saveClip('Fokusklipp', url, ['Fokus', 'Harry Potter'])).toBe('added');
     expect(service.saveClip('Fokusklipp', url, ['Lugn musik'])).toBe('updated');
 
     const library = service.getLibrary();
-    expect(library.clips).toHaveLength(1);
-    expect(library.clips[0].categories).toEqual(['Fokus', 'Harry Potter', 'Lugn musik']);
-    expect(library.clips[0].playlistId).toBe('PLPGyKm3-2NErtwZHHgykIyOzKMyhlAo-2');
+    const savedClip = library.clips.find((clip) => clip.videoId === 'abcdefghijk');
+    expect(library.clips).toHaveLength(43);
+    expect(savedClip?.categories).toEqual(['Fokus', 'Harry Potter', 'Lugn musik']);
+    expect(savedClip?.playlistId).toBe('PLPGyKm3-2NErtwZHHgykIyOzKMyhlAo-2');
+    expect(savedClip?.isBuiltIn).toBe(false);
   });
 
   test('persists custom categories and clips through storage', () => {
     const storage = new MemoryStorage();
     const firstService = new YouTubeClipLibraryService(storage);
     firstService.addCategory('Studiero');
-    firstService.saveClip('Fokusklipp', 'https://youtu.be/lMmLHchT4Ho', ['Studiero']);
+    firstService.saveClip('Fokusklipp', 'https://youtu.be/abcdefghijk', ['Studiero']);
 
     const reloadedService = new YouTubeClipLibraryService(storage);
     expect(reloadedService.getLibrary().categories).toContain('Studiero');
-    expect(reloadedService.getLibrary().clips[0].title).toBe('Fokusklipp');
+    expect(
+      reloadedService.getLibrary().clips.find((clip) => clip.videoId === 'abcdefghijk')?.title
+    ).toBe('Fokusklipp');
   });
 
   test('rejects clips without a title, valid URL, or category', () => {
@@ -75,11 +93,11 @@ describe('YouTubeClipLibraryService', () => {
   });
 
   test('removes a saved clip from the library', () => {
-    service.saveClip('Fokusklipp', 'https://youtu.be/lMmLHchT4Ho', ['Fokus', 'Lo-fi']);
+    service.saveClip('Fokusklipp', 'https://youtu.be/abcdefghijk', ['Fokus', 'Lo-fi']);
 
-    expect(service.removeClip('lMmLHchT4Ho')).toBe(true);
-    expect(service.getLibrary().clips).toHaveLength(0);
-    expect(service.removeClip('lMmLHchT4Ho')).toBe(false);
+    expect(service.removeClip('abcdefghijk')).toBe(true);
+    expect(service.getLibrary().clips).toHaveLength(42);
+    expect(service.removeClip('abcdefghijk')).toBe(false);
   });
 
   test('surfaces invalid stored data instead of silently discarding it', () => {
