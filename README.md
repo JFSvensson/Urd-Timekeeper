@@ -12,6 +12,7 @@ Urd Timekeeper is a Pomodoro timer web application that helps you manage your ti
 - ✅ Keyboard shortcuts (Space to start/pause)
 - ✅ Toast notifications and Browser Notifications API support
 - ✅ Procedural sound notifications and ambient player controls (mute/volume)
+- ✅ YouTube clip playback with playlist support
 - ✅ Session statistics (today, this week, all time)
 - ✅ Dark mode support, ARIA improvements, and responsive layout
 - ✅ Overlay mode for video production workflows
@@ -27,6 +28,19 @@ Urd Timekeeper is a Pomodoro timer web application that helps you manage your ti
 ## Usage
 
 Visit `http://localhost:5173` in your web browser to use Urd Timekeeper.
+
+### Playing YouTube Clips
+
+Paste a YouTube video link into the YouTube player and choose **Spela klipp**.
+Standard watch links, `youtu.be`, Shorts, live, and embed links are supported.
+For links containing both `v=` and `list=`, the video ID selects the starting
+clip and the playlist is retained in the embedded player.
+
+The embedded player uses YouTube's privacy-enhanced domain and is only loaded
+after you submit a link. Playback requires an internet connection and can be
+restricted by the video owner, region, browser autoplay policy, or YouTube.
+Use **Öppna klippet på YouTube** if a video cannot be embedded. YouTube clips
+are not available offline.
 
 ### Quality Checks
 

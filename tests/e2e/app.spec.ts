@@ -52,6 +52,32 @@ test.describe('Urd Timekeeper browser smoke tests', () => {
     await expect(page.locator('#work-duration')).toHaveValue('45');
   });
 
+  test('plays a YouTube video and preserves its playlist link', async ({ page }) => {
+    await page.route('https://www.youtube-nocookie.com/**', (route) =>
+      route.fulfill({ contentType: 'text/html', body: '<html></html>' })
+    );
+    await page.goto('/');
+
+    await page
+      .locator('#youtube-url')
+      .fill(
+        'https://www.youtube.com/watch?v=lMmLHchT4Ho&list=PLPGyKm3-2NErtwZHHgykIyOzKMyhlAo-2&index=2'
+      );
+    await page.locator('#youtube-form button[type="submit"]').click();
+
+    const player = page.locator('#youtube-player');
+    await expect(player).toBeVisible();
+    const embedUrl = new URL((await player.getAttribute('src')) ?? '');
+    expect(embedUrl.hostname).toBe('www.youtube-nocookie.com');
+    expect(embedUrl.pathname).toBe('/embed/lMmLHchT4Ho');
+    expect(embedUrl.searchParams.get('listType')).toBe('playlist');
+    expect(embedUrl.searchParams.get('list')).toBe('PLPGyKm3-2NErtwZHHgykIyOzKMyhlAo-2');
+    await expect(page.locator('#youtube-open-link')).toHaveAttribute(
+      'href',
+      'https://www.youtube.com/watch?v=lMmLHchT4Ho&list=PLPGyKm3-2NErtwZHHgykIyOzKMyhlAo-2&index=2'
+    );
+  });
+
   test('renders overlay mode with query parameter settings', async ({ page }) => {
     await page.goto('/overlay.html?work=1&break=1');
 

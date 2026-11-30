@@ -20,4 +20,34 @@
       <span id="ambient-icon" aria-hidden="true">🎵</span>
     </button>
   </div>
+  <section class="youtube-clip" aria-labelledby="youtube-heading">
+    <h2 id="youtube-heading">YouTube-klipp</h2>
+    <form id="youtube-form">
+      <label for="youtube-url">YouTube-länk</label>
+      <div class="youtube-url-row">
+        <input
+          type="url"
+          id="youtube-url"
+          placeholder="Klistra in en YouTube-länk"
+          autocomplete="url"
+          required
+        />
+        <button type="submit" class="youtube-load-button">Spela klipp</button>
+      </div>
+      <p id="youtube-status" role="status" aria-live="polite"></p>
+    </form>
+    <div id="youtube-player-container" class="youtube-player-container" hidden>
+      <iframe
+        id="youtube-player"
+        title="YouTube-videospelare"
+        loading="lazy"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allow="autoplay; encrypted-media; picture-in-picture; web-share"
+        allowfullscreen
+      ></iframe>
+      <a id="youtube-open-link" target="_blank" rel="noopener noreferrer" hidden>
+        Öppna klippet på YouTube
+      </a>
+    </div>
+  </section>
 </div>

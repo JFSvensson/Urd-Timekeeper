@@ -1,4 +1,5 @@
 import { AudioService } from '../../services/AudioService';
+import { createYouTubeEmbedUrl, parseYouTubeClipUrl } from '../../services/YouTubeClipService';
 import htmlContent from './Player.html?raw';
 import styles from './Player.css?inline';
 
@@ -10,6 +11,12 @@ export class Player extends HTMLElement {
   private ambientButton: HTMLButtonElement | null = null;
   private ambientIcon: HTMLSpanElement | null = null;
   private ambientPlaying: boolean = false;
+  private youtubeForm: HTMLFormElement | null = null;
+  private youtubeUrlInput: HTMLInputElement | null = null;
+  private youtubeStatus: HTMLElement | null = null;
+  private youtubePlayerContainer: HTMLElement | null = null;
+  private youtubePlayer: HTMLIFrameElement | null = null;
+  private youtubeOpenLink: HTMLAnchorElement | null = null;
 
   async connectedCallback(): Promise<void> {
     if (!this.shadowRoot) {
@@ -43,12 +50,47 @@ export class Player extends HTMLElement {
     this.volumeSlider = this.shadowRoot.querySelector('#volume-slider');
     this.ambientButton = this.shadowRoot.querySelector('#ambient-toggle');
     this.ambientIcon = this.shadowRoot.querySelector('#ambient-icon');
+    this.youtubeForm = this.shadowRoot.querySelector('#youtube-form');
+    this.youtubeUrlInput = this.shadowRoot.querySelector('#youtube-url');
+    this.youtubeStatus = this.shadowRoot.querySelector('#youtube-status');
+    this.youtubePlayerContainer = this.shadowRoot.querySelector('#youtube-player-container');
+    this.youtubePlayer = this.shadowRoot.querySelector('#youtube-player');
+    this.youtubeOpenLink = this.shadowRoot.querySelector('#youtube-open-link');
   }
 
   private addEventListeners(): void {
     this.muteButton?.addEventListener('click', () => this.toggleMute());
     this.volumeSlider?.addEventListener('input', (e) => this.onVolumeChange(e));
     this.ambientButton?.addEventListener('click', () => this.toggleAmbient());
+    this.youtubeForm?.addEventListener('submit', (event) => this.playYouTubeClip(event));
+  }
+
+  private playYouTubeClip(event: Event): void {
+    event.preventDefault();
+
+    const url = this.youtubeUrlInput?.value.trim() ?? '';
+    const clip = parseYouTubeClipUrl(url);
+    if (!clip) {
+      if (this.youtubeStatus) {
+        this.youtubeStatus.textContent = 'Ange en giltig YouTube-videolänk.';
+      }
+      return;
+    }
+
+    if (
+      !this.youtubeStatus ||
+      !this.youtubePlayer ||
+      !this.youtubePlayerContainer ||
+      !this.youtubeOpenLink
+    ) {
+      throw new Error('YouTube-spelarens gränssnitt kunde inte initieras.');
+    }
+
+    this.youtubePlayer.src = createYouTubeEmbedUrl(clip);
+    this.youtubePlayerContainer.hidden = false;
+    this.youtubeOpenLink.href = url;
+    this.youtubeOpenLink.hidden = false;
+    this.youtubeStatus.textContent = 'YouTube-klippet laddas.';
   }
 
   private toggleMute(): void {

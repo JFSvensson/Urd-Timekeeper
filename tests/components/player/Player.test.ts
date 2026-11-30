@@ -17,6 +17,16 @@ jest.mock('../../../src/components/player/Player.html?raw', () => {
         <span id="ambient-icon">🎵</span>
       </button>
     </div>
+    <section>
+      <form id="youtube-form">
+        <input id="youtube-url" type="url" />
+        <p id="youtube-status"></p>
+      </form>
+      <div id="youtube-player-container" hidden>
+        <iframe id="youtube-player"></iframe>
+        <a id="youtube-open-link" hidden></a>
+      </div>
+    </section>
   </div>`;
 });
 jest.mock('../../../src/components/player/Player.css?inline', () => '.player {}');
@@ -67,6 +77,43 @@ describe('Player', () => {
     expect(player.shadowRoot?.querySelector('#mute-toggle')).toBeTruthy();
     expect(player.shadowRoot?.querySelector('#volume-slider')).toBeTruthy();
     expect(player.shadowRoot?.querySelector('#ambient-toggle')).toBeTruthy();
+    expect(player.shadowRoot?.querySelector('#youtube-form')).toBeTruthy();
+  });
+
+  test('loads a YouTube video and retains its playlist', () => {
+    const urlInput = player.shadowRoot?.querySelector('#youtube-url') as HTMLInputElement;
+    const form = player.shadowRoot?.querySelector('#youtube-form') as HTMLFormElement;
+    const event = new Event('submit', { bubbles: true, cancelable: true });
+
+    urlInput.value =
+      'https://www.youtube.com/watch?v=lMmLHchT4Ho&list=PLPGyKm3-2NErtwZHHgykIyOzKMyhlAo-2&index=2';
+    form.dispatchEvent(event);
+
+    const iframe = player.shadowRoot?.querySelector('#youtube-player') as HTMLIFrameElement;
+    const embedUrl = new URL(iframe.src);
+    expect(event.defaultPrevented).toBe(true);
+    expect(embedUrl.hostname).toBe('www.youtube-nocookie.com');
+    expect(embedUrl.pathname).toBe('/embed/lMmLHchT4Ho');
+    expect(embedUrl.searchParams.get('list')).toBe('PLPGyKm3-2NErtwZHHgykIyOzKMyhlAo-2');
+    expect(
+      player.shadowRoot?.querySelector('#youtube-player-container')?.hasAttribute('hidden')
+    ).toBe(false);
+    expect(player.shadowRoot?.querySelector('#youtube-status')?.textContent).toBe(
+      'YouTube-klippet laddas.'
+    );
+  });
+
+  test('rejects non-YouTube URLs without loading an iframe', () => {
+    const urlInput = player.shadowRoot?.querySelector('#youtube-url') as HTMLInputElement;
+    const form = player.shadowRoot?.querySelector('#youtube-form') as HTMLFormElement;
+
+    urlInput.value = 'https://example.com/watch?v=lMmLHchT4Ho';
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+
+    expect(player.shadowRoot?.querySelector('#youtube-player')?.getAttribute('src')).toBeNull();
+    expect(player.shadowRoot?.querySelector('#youtube-status')?.textContent).toBe(
+      'Ange en giltig YouTube-videolänk.'
+    );
   });
 
   test('should toggle mute on button click', () => {
