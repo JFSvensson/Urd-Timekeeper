@@ -20,8 +20,16 @@ jest.mock('../../../src/components/player/Player.html?raw', () => {
     <section>
       <form id="youtube-form">
         <input id="youtube-url" type="url" />
-        <p id="youtube-status"></p>
+        <input id="youtube-title" type="text" />
+        <fieldset><div id="youtube-category-checkboxes"></div></fieldset>
+        <button id="save-youtube-clip" type="button"></button>
       </form>
+      <form id="youtube-category-form">
+        <input id="youtube-new-category" type="text" />
+      </form>
+      <p id="youtube-status"></p>
+      <p id="youtube-library-empty"></p>
+      <div id="youtube-library-list"></div>
       <div id="youtube-player-container" hidden>
         <iframe id="youtube-player"></iframe>
         <a id="youtube-open-link" hidden></a>
@@ -58,6 +66,7 @@ describe('Player', () => {
   let mockAudio: MockAudioService;
 
   beforeEach(async () => {
+    localStorage.clear();
     mockAudio = new MockAudioService();
     player = new Player();
     document.body.appendChild(player);
@@ -113,6 +122,50 @@ describe('Player', () => {
     expect(player.shadowRoot?.querySelector('#youtube-player')?.getAttribute('src')).toBeNull();
     expect(player.shadowRoot?.querySelector('#youtube-status')?.textContent).toBe(
       'Ange en giltig YouTube-videolänk.'
+    );
+  });
+
+  test('saves a YouTube clip in multiple selected categories', () => {
+    const urlInput = player.shadowRoot?.querySelector('#youtube-url') as HTMLInputElement;
+    const titleInput = player.shadowRoot?.querySelector('#youtube-title') as HTMLInputElement;
+    const form = player.shadowRoot?.querySelector('#youtube-form') as HTMLFormElement;
+    const saveButton = player.shadowRoot?.querySelector('#save-youtube-clip') as HTMLButtonElement;
+
+    urlInput.value = 'https://youtu.be/lMmLHchT4Ho';
+    titleInput.value = 'Fokusklipp';
+    const focusCategory = player.shadowRoot?.querySelector(
+      'input[name="youtube-category"][value="Fokus"]'
+    ) as HTMLInputElement;
+    const filmCategory = player.shadowRoot?.querySelector(
+      'input[name="youtube-category"][value="Harry Potter"]'
+    ) as HTMLInputElement;
+    focusCategory.checked = true;
+    filmCategory.checked = true;
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    saveButton.click();
+
+    const library = player.shadowRoot?.querySelector('#youtube-library-list');
+    expect(library?.querySelectorAll('details')).toHaveLength(11);
+    expect(library?.textContent).toContain('Fokusklipp');
+    expect(library?.textContent).toContain('Fokus (1)');
+    expect(library?.textContent).toContain('Harry Potter (1)');
+    expect(player.shadowRoot?.querySelector('#youtube-status')?.textContent).toBe(
+      'Klippet sparades i biblioteket.'
+    );
+  });
+
+  test('creates a custom category', () => {
+    const input = player.shadowRoot?.querySelector('#youtube-new-category') as HTMLInputElement;
+    const form = player.shadowRoot?.querySelector('#youtube-category-form') as HTMLFormElement;
+
+    input.value = 'Studiero';
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+
+    expect(
+      player.shadowRoot?.querySelector('input[name="youtube-category"][value="Studiero"]')
+    ).toBeTruthy();
+    expect(player.shadowRoot?.querySelector('#youtube-library-list')?.textContent).toContain(
+      'Studiero (0)'
     );
   });
 

@@ -34,8 +34,35 @@
         />
         <button type="submit" class="youtube-load-button">Spela klipp</button>
       </div>
-      <p id="youtube-status" role="status" aria-live="polite"></p>
+      <label for="youtube-title">Namn i biblioteket</label>
+      <input type="text" id="youtube-title" maxlength="100" placeholder="Ge klippet ett namn" />
+      <fieldset class="youtube-category-options">
+        <legend>Spara klippet i kategorier</legend>
+        <div id="youtube-category-checkboxes"></div>
+      </fieldset>
+      <button type="button" id="save-youtube-clip" class="youtube-load-button">
+        Spara i biblioteket
+      </button>
     </form>
+    <form id="youtube-category-form">
+      <label for="youtube-new-category">Skapa egen kategori</label>
+      <div class="youtube-url-row">
+        <input
+          type="text"
+          id="youtube-new-category"
+          maxlength="40"
+          placeholder="Namn på kategorin"
+          required
+        />
+        <button type="submit" class="youtube-load-button">Lägg till kategori</button>
+      </div>
+    </form>
+    <p id="youtube-status" role="status" aria-live="polite"></p>
+    <section class="youtube-library" aria-labelledby="youtube-library-heading">
+      <h3 id="youtube-library-heading">Klippbibliotek</h3>
+      <p id="youtube-library-empty">Inga sparade klipp ännu. Lägg till ett klipp ovan.</p>
+      <div id="youtube-library-list"></div>
+    </section>
     <div id="youtube-player-container" class="youtube-player-container" hidden>
       <iframe
         id="youtube-player"

@@ -13,6 +13,7 @@ Urd Timekeeper is a Pomodoro timer web application that helps you manage your ti
 - ✅ Toast notifications and Browser Notifications API support
 - ✅ Procedural sound notifications and ambient player controls (mute/volume)
 - ✅ YouTube clip playback with playlist support
+- ✅ Personal YouTube clip library with reusable categories
 - ✅ Session statistics (today, this week, all time)
 - ✅ Dark mode support, ARIA improvements, and responsive layout
 - ✅ Overlay mode for video production workflows
@@ -41,6 +42,12 @@ after you submit a link. Playback requires an internet connection and can be
 restricted by the video owner, region, browser autoplay policy, or YouTube.
 Use **Öppna klippet på YouTube** if a video cannot be embedded. YouTube clips
 are not available offline.
+
+Save clips with a title to the browser-local library and select one or more
+categories. The same saved clip can appear in several categories without being
+duplicated. Suggested categories include Focus, Calm music, Harry Potter, Rain
+and thunder, Nature and ocean, Lo-fi, Classical music, Film music, Game music,
+Meditation, and White noise; you can also create your own categories.
 
 ### Quality Checks
 

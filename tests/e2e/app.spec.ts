@@ -78,6 +78,38 @@ test.describe('Urd Timekeeper browser smoke tests', () => {
     );
   });
 
+  test('saves clips to multiple categories and plays one from the library', async ({ page }) => {
+    await page.route('https://www.youtube-nocookie.com/**', (route) =>
+      route.fulfill({ contentType: 'text/html', body: '<html></html>' })
+    );
+    await page.goto('/');
+
+    await page.locator('#youtube-category-form input').fill('Studiero');
+    await page.locator('#youtube-category-form button[type="submit"]').click();
+    await page.getByRole('checkbox', { name: 'Fokus', exact: true }).check();
+    await page.getByRole('checkbox', { name: 'Harry Potter', exact: true }).check();
+    await page.getByRole('checkbox', { name: 'Studiero', exact: true }).check();
+    await page.locator('#youtube-url').fill('https://youtu.be/lMmLHchT4Ho');
+    await page.locator('#youtube-title').fill('Fokusklipp');
+    await page.locator('#save-youtube-clip').click();
+
+    await expect(page.locator('#youtube-status')).toHaveText('Klippet sparades i biblioteket.');
+    await page.reload();
+    await expect(
+      page.locator('#youtube-library-list details').filter({ hasText: 'Fokusklipp' })
+    ).toHaveCount(3);
+    const focusCategory = page
+      .locator('#youtube-library-list details')
+      .filter({ hasText: 'Fokusklipp' })
+      .first();
+    await focusCategory.locator('summary').click();
+    await focusCategory.getByRole('button', { name: 'Spela Fokusklipp' }).click();
+
+    const player = page.locator('#youtube-player');
+    await expect(player).toBeVisible();
+    await expect(player).toHaveAttribute('src', /embed\/lMmLHchT4Ho/);
+  });
+
   test('renders overlay mode with query parameter settings', async ({ page }) => {
     await page.goto('/overlay.html?work=1&break=1');
 

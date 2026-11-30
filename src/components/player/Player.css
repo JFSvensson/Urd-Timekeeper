@@ -121,7 +121,8 @@
   text-align: left;
 }
 
-.youtube-clip h2 {
+.youtube-clip h2,
+.youtube-clip h3 {
   margin: 0 0 10px;
   font-size: 1rem;
   color: inherit;
@@ -150,9 +151,48 @@
   font: inherit;
 }
 
+.youtube-clip > form > label {
+  margin-top: 10px;
+}
+
+.youtube-category-options {
+  margin: 12px 0;
+  padding: 10px;
+  border: 1px solid var(--player-slider-bg);
+  border-radius: 4px;
+}
+
+.youtube-category-options legend {
+  padding: 0 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+#youtube-category-checkboxes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 6px 10px;
+}
+
+.youtube-category-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 0.9rem;
+}
+
+.youtube-category-option input {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
 .youtube-url-row input:focus-visible,
 .youtube-load-button:focus-visible,
-#youtube-open-link:focus-visible {
+#youtube-open-link:focus-visible,
+.youtube-category-option input:focus-visible,
+.youtube-library summary:focus-visible,
+.youtube-library button:focus-visible {
   outline: 3px solid var(--player-focus);
   outline-offset: 2px;
 }
@@ -177,6 +217,74 @@
   min-height: 1.2em;
   margin: 6px 0;
   font-size: 0.85rem;
+}
+
+.youtube-library {
+  margin-top: 16px;
+}
+
+.youtube-library h3 {
+  margin-top: 0;
+}
+
+#youtube-library-empty {
+  font-size: 0.9rem;
+}
+
+.youtube-library details {
+  margin: 6px 0;
+  border: 1px solid var(--player-slider-bg);
+  border-radius: 4px;
+}
+
+.youtube-library summary {
+  padding: 8px 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.youtube-library ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0 10px 10px;
+  list-style: none;
+}
+
+.youtube-library li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.youtube-library li > span {
+  flex: 1 1 180px;
+}
+
+.youtube-library button {
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--player-slider-bg);
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.youtube-library button:hover {
+  background: var(--player-hover-bg);
+}
+
+.youtube-library .library-play-button {
+  border-color: #0d47a1;
+  background: #0d47a1;
+  color: #fff;
+}
+
+.youtube-library .library-play-button:hover {
+  background: #083578;
 }
 
 .youtube-player-container {
