@@ -16,7 +16,7 @@ This checklist is used to validate release readiness and improve repeatability.
 - [x] Release milestones and roadmap are documented
 - [x] Local quality gate passes: `npm run quality:gate`
 - [x] Browser smoke tests pass for main timer, overlay, persistence, and offline mode
-- [ ] Accessibility smoke checks pass
+- [x] Accessibility smoke checks pass (automated Chromium keyboard, focus, and live-region coverage)
 
 ### Verification Commands
 
@@ -42,9 +42,13 @@ npm run quality:gate
 
 ### Accessibility Smoke
 
-- [ ] Full keyboard path through controls and settings
-- [ ] Visible focus indicator on controls and inputs
-- [ ] Session/status updates announced through live region behavior
+- [x] Full keyboard path through controls and settings
+- [x] Visible focus indicator on controls and inputs
+- [x] Session/status updates announced through live region behavior
+
+The automated Chromium smoke tests cover keyboard traversal, visible focus,
+settings feedback, and session announcements. Manual screen-reader testing is
+still recommended before release.
 
 ## v1.1 - PWA + E2E Confidence
 

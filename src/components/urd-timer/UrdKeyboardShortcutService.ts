@@ -8,6 +8,15 @@ export class UrdKeyboardShortcutService {
   addKeyboardListener(): void {
     this.handleKeyPress = (event: KeyboardEvent) => {
       if (event.code === 'Space' || event.key === ' ') {
+        const target = event.composedPath().find((node) => node instanceof HTMLElement);
+        if (
+          target instanceof HTMLElement &&
+          (target.closest('button, input, select, textarea, [role="button"]') ||
+            target.isContentEditable)
+        ) {
+          return;
+        }
+
         event.preventDefault();
         this.timerService.toggle();
       }

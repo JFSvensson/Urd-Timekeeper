@@ -84,6 +84,11 @@
   cursor: pointer;
 }
 
+.volume-slider:focus-visible {
+  outline: 3px solid var(--player-focus);
+  outline-offset: 4px;
+}
+
 .volume-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;

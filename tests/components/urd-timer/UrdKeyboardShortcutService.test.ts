@@ -58,6 +58,17 @@ describe('UrdKeyboardShortcutService', () => {
       expect(mockTimerService.toggle).not.toHaveBeenCalled();
     });
 
+    test('should leave Space key behavior to focused interactive elements', () => {
+      keyboardService.addKeyboardListener();
+      const input = document.createElement('input');
+      document.body.appendChild(input);
+
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+
+      expect(mockTimerService.toggle).not.toHaveBeenCalled();
+      input.remove();
+    });
+
     test('should not crash when adding listener multiple times', () => {
       expect(() => {
         keyboardService.addKeyboardListener();
