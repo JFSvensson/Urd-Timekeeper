@@ -52,15 +52,10 @@ export function parseYouTubeClipUrl(value: string): YouTubeClip | null {
   return playlistId ? { videoId, playlistId } : { videoId };
 }
 
-export function createYouTubeEmbedUrl(clip: YouTubeClip): string {
-  const url = new URL(`https://www.youtube-nocookie.com/embed/${clip.videoId}`);
+export function createYouTubeEmbedUrl({ videoId }: YouTubeClip): string {
+  const url = new URL(`https://www.youtube-nocookie.com/embed/${videoId}`);
   url.searchParams.set('autoplay', '1');
   url.searchParams.set('playsinline', '1');
-
-  if (clip.playlistId) {
-    url.searchParams.set('listType', 'playlist');
-    url.searchParams.set('list', clip.playlistId);
-  }
 
   return url.toString();
 }

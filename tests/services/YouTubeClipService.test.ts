@@ -31,7 +31,7 @@ describe('YouTubeClipService', () => {
     expect(parseYouTubeClipUrl(url)).toBeNull();
   });
 
-  test('creates a privacy-enhanced embed URL and retains the playlist', () => {
+  test('creates a video-only privacy-enhanced embed URL for a playlist clip', () => {
     const clip = parseYouTubeClipUrl(
       'https://www.youtube.com/watch?v=lMmLHchT4Ho&list=PLPGyKm3-2NErtwZHHgykIyOzKMyhlAo-2&index=2'
     );
@@ -45,7 +45,8 @@ describe('YouTubeClipService', () => {
     expect(embedUrl.origin).toBe('https://www.youtube-nocookie.com');
     expect(embedUrl.pathname).toBe('/embed/lMmLHchT4Ho');
     expect(embedUrl.searchParams.get('autoplay')).toBe('1');
-    expect(embedUrl.searchParams.get('listType')).toBe('playlist');
-    expect(embedUrl.searchParams.get('list')).toBe('PLPGyKm3-2NErtwZHHgykIyOzKMyhlAo-2');
+    expect(embedUrl.searchParams.get('playsinline')).toBe('1');
+    expect(embedUrl.searchParams.has('listType')).toBe(false);
+    expect(embedUrl.searchParams.has('list')).toBe(false);
   });
 });
