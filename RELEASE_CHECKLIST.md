@@ -46,9 +46,10 @@ npm run quality:gate
 - [x] Visible focus indicator on controls and inputs
 - [x] Session/status updates announced through live region behavior
 
-The automated Chromium smoke tests cover keyboard traversal, visible focus,
-settings feedback, and session announcements. Manual screen-reader testing is
-still recommended before release.
+Automated Chromium checks cover WCAG 2.1 A/AA rules on the main timer (light
+and dark themes) and overlay, keyboard traversal, visible focus, settings
+feedback, and session announcements. Manual screen-reader testing is still
+recommended before release.
 
 ## v1.1 - PWA + E2E Confidence
 

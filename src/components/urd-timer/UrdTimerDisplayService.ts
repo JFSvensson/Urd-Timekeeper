@@ -21,7 +21,7 @@ export class UrdTimerDisplayService {
     const button = this.shadowRoot.querySelector('#start-stop');
     if (button) {
       button.textContent = isRunning ? 'Paus' : 'Start';
-      button.setAttribute('aria-label', isRunning ? 'Pausa timer' : 'Starta timer');
+      button.setAttribute('aria-label', isRunning ? 'Pausa timer, Paus' : 'Starta timer, Start');
     }
   }
 

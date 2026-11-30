@@ -136,14 +136,14 @@ describe('UrdUIService', () => {
       uiService.update(1500, true);
       const button = shadowRoot.querySelector('#start-stop');
       expect(button?.textContent).toBe('Paus');
-      expect(button?.getAttribute('aria-label')).toBe('Pausa timer');
+      expect(button?.getAttribute('aria-label')).toBe('Pausa timer, Paus');
     });
 
     it('should update start/stop button text when paused', () => {
       uiService.update(1500, false);
       const button = shadowRoot.querySelector('#start-stop');
       expect(button?.textContent).toBe('Start');
-      expect(button?.getAttribute('aria-label')).toBe('Starta timer');
+      expect(button?.getAttribute('aria-label')).toBe('Starta timer, Start');
     });
 
     it('should update session info', () => {

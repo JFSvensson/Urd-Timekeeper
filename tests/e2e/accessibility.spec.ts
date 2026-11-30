@@ -1,6 +1,38 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+
+const wcagTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+
+async function expectNoWcagViolations(page: Page): Promise<void> {
+  const results = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
+  const violations = results.violations.map(({ id, impact, description, nodes }) => ({
+    id,
+    impact,
+    description,
+    nodes: nodes.map(({ target, failureSummary }) => ({ target, failureSummary })),
+  }));
+
+  expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
+}
 
 test.describe('Urd Timekeeper accessibility smoke tests', () => {
+  test('has no WCAG 2.1 A/AA violations in the main timer', async ({ page }) => {
+    await page.goto('/');
+    await expectNoWcagViolations(page);
+  });
+
+  test('has no WCAG 2.1 A/AA violations in dark mode', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/');
+    await expectNoWcagViolations(page);
+  });
+
+  test('has no WCAG 2.1 A/AA violations in overlay mode', async ({ page }) => {
+    await page.goto('/overlay.html?work=1&break=1');
+    await expectNoWcagViolations(page);
+  });
+
   test('supports keyboard navigation and visible focus across controls and settings', async ({
     page,
   }) => {
